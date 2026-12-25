@@ -1,8 +1,16 @@
-# COMPUTER VISION SYSTEM FOR REAL-TIME DRIVER FATIGUE DETECTION
+# Real-Time Driver Fatigue Detection
+
+Tired drivers often don't notice how tired they are. This system watches a driver's eyes, mouth and head movements through a webcam and warns them when it detects signs of fatigue.
+
+It was my bachelor's thesis project at Riga Technical University (thesis grade: 9/10), built with Python, OpenCV and MediaPipe.
+
+**Demo videos, recorded in a car:** [Test 1](https://www.youtube.com/watch?v=gG47ZS4eo5Y) · [Test 2](https://youtu.be/3XmUpgQTElM) · [Test 3](https://youtu.be/Y7DHDy9M1bs) · [Test 4](https://youtu.be/CByVFgZie4E)
+
+---
 
 ## Overview
 
-This project implements a real-time fatigue detection system leveraging facial landmark analysis via **MediaPipe Face Mesh** combined with behavioral metrics such as blink rate, eye closure duration, head pose deviations, and yawning detection. The system captures video from a webcam, processes face landmarks, calculates relevant fatigue indicators, and alerts the user upon detecting signs of drowsiness or fatigue. Videos of testing are below in youtube link.
+This project implements a real-time fatigue detection system leveraging facial landmark analysis via **MediaPipe Face Mesh** combined with behavioral metrics such as blink rate, eye closure duration, head pose deviations, and yawning detection. The system captures video from a webcam, processes face landmarks, calculates relevant fatigue indicators, and alerts the user upon detecting signs of drowsiness or fatigue.
 
 ---
 
@@ -28,15 +36,15 @@ This project implements a real-time fatigue detection system leveraging facial l
 - **FatigueDetection (`core/fatigue_detection.py`)**  
   Captures webcam video frames, processes them using MediaPipe Face Mesh to extract facial landmarks, computes behavioral metrics (EAR, MAR, head pose angles), and runs detectors to monitor fatigue signs. Alerts are triggered based on sustained threshold breaches.
 
-- **Detectors (`core/detectors/`)**  
+- **Detectors (`detectors/`)**  
   - **BlinkDetector**: Detects blinks with exponential moving average smoothing and hysteresis logic.  
   - **AxisMotionDetector**: Detects sustained head pose deviations on pitch, yaw, and roll axes.  
   - **YawnDetector**: Detects yawns based on mouth aspect ratio thresholds and sustained duration.
 
-- **Face Mesh (`core/face_mesh/`)**  
+- **Face Mesh (`face_mesh/`)**  
   Interfaces with MediaPipe’s Face Mesh model for efficient real-time face landmark detection and provides head pose estimation using OpenCV’s `solvePnP`.
 
-- **Metrics (`core/metrics/`)**  
+- **Metrics (`metrics/`)**  
   Computes key metrics from landmarks:  
   - Eye Aspect Ratio (EAR) — ratio of vertical to horizontal eye distances.  
   - Mouth Aspect Ratio (MAR) — ratio indicating mouth openness, used for yawn detection.
@@ -50,7 +58,8 @@ This project implements a real-time fatigue detection system leveraging facial l
 
 ### Requirements
 
-- Python 3.7+
+- Windows (the audio alert uses `winsound`)
+- Python 3.9+
 - OpenCV (`opencv-python`)
 - MediaPipe (`mediapipe`)
 - NumPy
@@ -73,12 +82,14 @@ python main.py
 
 This will:
 
-1. Start the calibration process (approx. 10-30 seconds), prompting the user to keep a neutral expression.
-2. Save or load the calibration profile.
+1. Load the saved calibration profile (`user_profile.json`) if there is one.
+2. Otherwise, run a 30-second calibration and save the profile. Keep a neutral expression while it runs.
 3. Begin continuous fatigue detection from the webcam.
 4. Display real-time annotated video feed with fatigue metrics and alerts.
 5. Play audio alerts upon detecting fatigue signs.
 6. Exit cleanly when `q` key is pressed.
+
+The repository includes a sample `user_profile.json`. Delete it before the first run to calibrate the system for yourself.
 
 ---
 
@@ -146,24 +157,27 @@ This system is designed primarily for desktop environments but can be ported to 
 ## Project Structure
 
 ```
+main.py                    # Entry point: calibration, then detection
+config.py                  # Landmark indices, thresholds and timing
+ip_webcam_stream.py        # Detection from an IP camera stream
+eyeTracking.py             # Standalone eye tracking script
+headMotion.py              # Standalone head motion script
 core/
-├── calibration.py         # User-specific calibration routine
-├── fatigue_detection.py   # Main fatigue detection loop and logic
-├── detectors/
-│   ├── blink_detector.py  # Blink detection logic
-│   ├── motion_detector.py # Head motion detection logic
-│   └── yawn_detector.py   # Yawn detection logic
-├── face_mesh/
-│   ├── face_mesh_detector.py # MediaPipe Face Mesh interface
-│   └── head_pose_estimator.py # Head pose calculation
-├── metrics/
-│   ├── eye_aspect_ratio.py   # EAR calculation
-│   └── mouth_aspect_ratio.py # MAR calculation
-config.py               # Configuration and constants
-main.py                 # Entry point for calibration + detection
-alert.wav               # Audio alert file
-requirements.txt        # Python dependencies
-README.md               # This documentation
+├── calibration.py         # User-specific calibration
+└── fatigue_detection.py   # Main detection loop and alerts
+detectors/
+├── blink_detector.py      # Blinks and prolonged eye closure
+├── motion_detector.py     # Sustained head movement
+└── yawn_detector.py       # Yawning
+face_mesh/
+├── face_mesh_detector.py  # MediaPipe Face Mesh interface
+└── head_pose_estimator.py # Head pose calculation
+metrics/
+├── eye_aspect_ratio.py    # Eye Aspect Ratio (EAR)
+└── mouth_aspect_ratio.py  # Mouth Aspect Ratio (MAR)
+graphs/                    # Charts
+user_profile.json          # Sample calibration profile
+alert.wav                  # Alert sound
 ```
 
 ---
@@ -176,14 +190,6 @@ Feel free to submit issues and pull requests. Suggestions for improvements inclu
 * Enhancing mobile compatibility and creating native apps
 * Improving UI and alerting mechanisms
 * Adding data logging and reporting
-
----
-
-Testing video links:
-https://www.youtube.com/watch?v=gG47ZS4eo5Y
-https://youtu.be/3XmUpgQTElM
-https://youtu.be/Y7DHDy9M1bs
-https://youtu.be/CByVFgZie4E
 
 ---
 
