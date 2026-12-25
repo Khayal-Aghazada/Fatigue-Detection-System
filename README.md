@@ -6,6 +6,8 @@ It was my bachelor's thesis project at Riga Technical University (thesis grade: 
 
 **Demo videos, recorded in a car:** [Test 1](https://www.youtube.com/watch?v=gG47ZS4eo5Y) · [Test 2](https://youtu.be/3XmUpgQTElM) · [Test 3](https://youtu.be/Y7DHDy9M1bs) · [Test 4](https://youtu.be/CByVFgZie4E)
 
+> **Note on test data:** The original recordings from the May 2025 tests are no longer available. The files `all_users_profiles.json` and `test_results.log` contain repeated values and should not be treated as raw measurements. The charts and accuracy figures in `graphs/` can't be verified from this repository.
+
 ---
 
 ## Overview
